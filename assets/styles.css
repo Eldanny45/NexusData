@@ -1,0 +1,425 @@
+/* =========================================================
+   FUTURISTA+ — Cyber Neon Glass
+   - Glow sutil, malla holográfica, scanlines
+   - Accesible y respetuoso con reduce-motion
+========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;600;800&display=swap');
+
+/* =================== Variables =================== */
+:root{
+  --bg1: #070a12;
+  --bg2: #0b1021;
+  --txt: #eaf2ff;
+  --muted: #b8c6d6;
+  --stroke: rgba(255,255,255,.14);
+  --glass: rgba(255,255,255,.06);
+  --glass-strong: rgba(255,255,255,.10);
+  --neon: #91f6ff;
+  --vio:  #b09bff;
+  --accent: #00ffc6;
+  --accent-ghost: rgba(0,255,198,.25);
+  --btn-hover: rgba(0,255,198,.30);
+  --radius-2xl: 16px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+}
+
+/* =================== Base y fondo holográfico =================== */
+html, body, .stApp{
+  color: var(--txt);
+  color-scheme: dark;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
+  background:
+    radial-gradient(1100px 700px at 25% 10%, #16213f 0%, transparent 60%),
+    radial-gradient(800px 600px at 80% 20%, #0c2f42 0%, transparent 55%),
+    radial-gradient(1200px 900px at 50% 120%, #0a0f1e 0%, var(--bg1) 65%);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+}
+
+/* Malla holográfica (grid) + scanlines sutiles */
+.stApp::before,
+.stApp::after{
+  content:"";
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.stApp::before{
+  /* Malla cuadriculada diagonal */
+  background:
+    linear-gradient(transparent 96%, rgba(255,255,255,.05) 100%) 0 0/24px 24px,
+    linear-gradient(90deg, transparent 96%, rgba(255,255,255,.05) 100%) 0 0/24px 24px;
+  mask-image: radial-gradient(100% 100% at 50% 50%, #000 60%, transparent 100%);
+  opacity: .28;
+  filter: drop-shadow(0 0 20px rgba(0,0,0,.4));
+}
+.stApp::after{
+  /* Scanlines muy suaves */
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0px, rgba(255,255,255,.03) 1px, transparent 2px, transparent 4px);
+  opacity: .25;
+}
+
+/* Aurora animada (luz volumétrica) */
+.stApp > .aurora,
+.stApp > .aurora2{ display:none; } /* contención */
+.stApp:has(*)::marker{ content:""; } /* noop */
+.stApp ._dummy{ display:none; }
+
+.stApp .fx{ display:none; } /* fallback */
+
+.stApp .grid{ display:none; } /* fallback */
+
+/* Aurora suave original, con movimiento */
+.stApp::marker { content: "" } /* noop */
+.stApp::selection { background: transparent } /* noop */
+
+.stApp ._fx{ display:none; } /* noop */
+
+/* Reutilizamos la tuya pero más desaturada */
+.stApp > i{ display:none; } /* noop */
+
+/* Glow volumétrico */
+.stApp ._bg{ display:none; } /* noop */
+
+.stApp ._a{ display:none; } /* noop */
+
+/* Aurora animada (real) */
+.stApp > div#_aurora{ display:none; } /* noop */
+
+.stApp::backdrop{ background: transparent; }
+
+/* Aurora translúcida */
+.stApp .aur{ display:none; } /* noop */
+
+/* Tu aurora previa mejorada */
+.stApp::before{
+  content: "";
+  position: fixed; inset: -20% -10% auto auto;
+  width: 60vmax; height: 60vmax;
+  z-index: -1;
+  filter: blur(68px);
+  background:
+    radial-gradient(40% 60% at 35% 30%, rgba(145,246,255,.22), transparent 60%),
+    radial-gradient(60% 50% at 70% 70%, rgba(176,155,255,.18), transparent 55%);
+  animation: float 18s ease-in-out infinite alternate;
+}
+@keyframes float{ to{ transform: translate(-5vw, 3vh); } }
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce){
+  .stApp::before{ animation: none !important; }
+  *{ scroll-behavior: auto !important; }
+}
+
+/* =================== Sidebar (glass + barra neón) =================== */
+[data-testid="stSidebar"]{
+  background: linear-gradient(180deg, rgba(20,24,40,.85) 0%, rgba(10,14,28,.85) 100%) !important;
+  border-right: 1px solid var(--stroke);
+  box-shadow: 12px 0 30px rgba(0,0,0,.35);
+  padding-top: 14px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  position: relative;
+}
+[data-testid="stSidebar"]::before{
+  content:"";
+  position:absolute; inset:0 0 0 auto;
+  width: 3px;
+  background: linear-gradient(180deg, var(--accent), transparent 60%);
+  box-shadow: 0 0 18px var(--accent);
+  opacity: .75;
+}
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3{
+  color: var(--txt);
+  text-shadow: 0 0 6px rgba(145,246,255,.25);
+  margin-bottom: 8px;
+}
+
+/* Bloques uniformes y brillito al hover */
+[data-testid="stSidebar"] .stFileUploader,
+[data-testid="stSidebar"] .stMultiSelect,
+[data-testid="stSidebar"] .stSelectbox,
+[data-testid="stSidebar"] .stTextInput,
+[data-testid="stSidebar"] .stSlider,
+[data-testid="stSidebar"] .stDateInput,
+[data-testid="stSidebar"] .stRadio,
+[data-testid="stSidebar"] .stCheckbox{
+  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 14px;
+  box-shadow: inset 0 0 0 1px rgba(145,246,255,.05), 0 6px 20px rgba(0,0,0,.25);
+  transition: box-shadow .25s ease, transform .2s ease, border-color .2s ease;
+}
+[data-testid="stSidebar"] .stFileUploader:hover,
+[data-testid="stSidebar"] .stMultiSelect:hover,
+[data-testid="stSidebar"] .stSelectbox:hover,
+[data-testid="stSidebar"] .stTextInput:hover,
+[data-testid="stSidebar"] .stSlider:hover,
+[data-testid="stSidebar"] .stDateInput:hover,
+[data-testid="stSidebar"] .stRadio:hover,
+[data-testid="stSidebar"] .stCheckbox:hover{
+  border-color: var(--neon);
+  box-shadow: 0 0 0 1px var(--neon), 0 0 14px rgba(145,246,255,.35);
+  transform: translateY(-1px);
+}
+
+/* Chips multiselect */
+[data-testid="stSidebar"] .stMultiSelect [data-baseweb="tag"]{
+  background: linear-gradient(180deg, rgba(145,246,255,.18), rgba(176,155,255,.18));
+  border: 1px solid var(--stroke);
+  border-radius: 999px;
+  color: var(--txt);
+  box-shadow: 0 6px 18px rgba(0,0,0,.25), inset 0 0 0 1px rgba(145,246,255,.08);
+  transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+}
+[data-testid="stSidebar"] .stMultiSelect [data-baseweb="tag"] span{
+  font-weight: 700; letter-spacing: .02em;
+}
+[data-testid="stSidebar"] .stMultiSelect [data-baseweb="tag"]:hover{
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px var(--neon), 0 0 14px rgba(145,246,255,.35);
+}
+[data-testid="stSidebar"] .stMultiSelect [data-baseweb="tag-list"]{
+  gap: 6px; padding: 6px 4px;
+}
+
+/* Sliders */
+[data-testid="stSidebar"] .stSlider [data-baseweb="slider"]{ margin-top: 6px; }
+[data-testid="stSidebar"] .stSlider [role="slider"]{
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-ghost);
+}
+
+/* Botón */
+.stButton > button{
+  background: linear-gradient(90deg, rgba(145,246,255,.18), rgba(176,155,255,.18));
+  border: 1px solid var(--stroke);
+  color: var(--txt);
+  border-radius: 12px;
+  padding: 8px 14px;
+  transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease;
+  outline: none;
+}
+.stButton > button:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0,0,0,.35), 0 0 14px rgba(145,246,255,.3);
+  border-color: var(--accent);
+}
+.stButton > button:focus-visible{
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--accent-ghost);
+}
+
+/* =================== KPIs / Métricas (holo-cards) =================== */
+[data-testid="stMetric"]{
+  position: relative;
+  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+  padding: 12px 16px;
+  box-shadow: inset 0 0 0 1px rgba(145,246,255,.05), 0 6px 20px rgba(0,0,0,.25);
+  overflow: hidden;
+}
+[data-testid="stMetric"]::after{
+  /* borde animado holográfico */
+  content:"";
+  position:absolute; inset:-2px;
+  border-radius:18px;
+  padding:1px;
+  background: conic-gradient(from 180deg, transparent, var(--accent), transparent 80%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity:.35;
+  animation: holo 4.2s linear infinite;
+}
+@keyframes holo{
+  to{ transform: rotate(1turn); }
+}
+[data-testid="stMetric"] div{ color: var(--muted); }
+[data-testid="stMetric"] [data-testid="stMetricValue"]{
+  color: var(--txt) !important; font-weight: 800;
+}
+[data-testid="stMetric"] [data-testid="stMetricDelta"]{ color: var(--accent) !important; }
+
+/* =================== Gráficos (Plotly) — marco holográfico =================== */
+div[data-testid="stPlotlyChart"] > div{
+  position: relative;
+  border-radius: 18px !important;
+  box-shadow: 0 18px 40px rgba(0,0,0, .35);
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+  background: linear-gradient(180deg, var(--glass), rgba(255,255,255,.04));
+  isolation: isolate;
+}
+div[data-testid="stPlotlyChart"] > div::before{
+  /* barra superior luminosa */
+  content:"";
+  position:absolute; inset:0 0 auto 0; height:2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  filter: drop-shadow(0 0 10px var(--accent));
+  opacity:.9;
+}
+div[data-testid="stPlotlyChart"] > div::after{
+  /* “scan highlight” diagonal */
+  content:"";
+  position:absolute; inset:-60% -20% auto auto;
+  width: 60%; height: 140%;
+  background: radial-gradient(50% 60% at 50% 50%, rgba(255,255,255,.06), transparent 60%);
+  transform: rotate(18deg);
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+/* =================== Tablas (DataFrame) — header sticky + rayas cyber =================== */
+.stDataFrame div{ border-radius:14px !important; overflow:hidden }
+.stDataFrame [data-testid="stTable"]{
+  background: var(--glass);
+  border-collapse: separate;
+  border-spacing: 0;
+  position: relative;
+  max-height: 64vh;
+  overflow: auto;
+}
+.stDataFrame [data-testid="stTable"] thead th{
+  position: sticky; top: 0; z-index: 1;
+  background: linear-gradient(180deg, var(--bg2), rgba(255,255,255,.04));
+  color: var(--neon);
+  text-align: left;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border-bottom: 2px solid var(--stroke);
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+.stDataFrame [data-testid="stTable"] th,
+.stDataFrame [data-testid="stTable"] td{
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--stroke);
+  max-width: 360px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.stDataFrame [data-testid="stTable"] tr{
+  transition: background .12s ease, transform .06s ease;
+}
+.stDataFrame [data-testid="stTable"] tr:nth-child(even){ background-color: rgba(255,255,255,0.05); }
+.stDataFrame [data-testid="stTable"] tr:hover{
+  background-color: rgba(145,246,255,.10);
+  transform: translateY(-1px);
+}
+
+/* =================== Expanders con chevron animado =================== */
+details[data-testid="stExpander"]{
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+}
+details[data-testid="stExpander"] summary{
+  list-style: none; cursor: pointer; font-weight: 700;
+}
+details[data-testid="stExpander"] summary::-webkit-details-marker{ display:none; }
+details[data-testid="stExpander"] summary::after{
+  content:"▸"; display:inline-block; margin-left:8px;
+  transition: transform .2s ease; color: var(--muted);
+}
+details[data-testid="stExpander"][open] summary::after{
+  transform: rotate(90deg); color: var(--accent);
+}
+
+/* =================== Select / Multiselect (popover blur + opción activa) =================== */
+[data-baseweb="select"]{ --menu-bg: rgba(12,18,28,.9); --menu-border: rgba(255,255,255,.12); }
+[data-baseweb="select"] div[role="listbox"]{
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  background: var(--menu-bg); border: 1px solid var(--menu-border);
+  box-shadow: 0 14px 36px rgba(0,0,0,.45); border-radius: 12px;
+}
+[data-baseweb="select"] [role="option"]{ transition: background .12s ease, color .12s ease, transform .12s ease; border-radius: 8px; }
+[data-baseweb="select"] [role="option"][aria-selected="true"]{ background: rgba(145,246,255,.14); color: var(--txt); }
+[data-baseweb="select"] [role="option"]:hover{ background: rgba(255,255,255,.08); transform: translateX(2px); }
+
+/* =================== File uploader + botón de descarga =================== */
+[data-testid="stFileUploader"] [data-testid="stFileDropTarget"]{
+  border: 1px dashed var(--stroke);
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+}
+[data-testid="stFileUploader"] [data-testid="stFileDropTarget"]:hover{
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 14px var(--accent-ghost);
+}
+.stDownloadButton > button{
+  border-radius: 12px; border: 1px solid var(--stroke);
+  background: linear-gradient(90deg, rgba(145,246,255,.18), rgba(176,155,255,.18));
+  color: var(--txt);
+  transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.stDownloadButton > button:hover{
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 24px rgba(0,0,0,.35), 0 0 14px rgba(145,246,255,.3);
+}
+
+/* =================== Títulos / jerarquía =================== */
+h1, .stMarkdown h1{
+  font-family: Orbitron, Inter, system-ui;
+  font-weight: 800; letter-spacing: .02em;
+  font-size: clamp(22px, 3.6vw, 36px);
+  line-height: 1.1; color: var(--txt);
+  text-shadow: 0 0 10px rgba(145,246,255,.35), 0 0 18px rgba(176,155,255,.22);
+}
+h2, .stMarkdown h2{ font-size: clamp(16px, 2.6vw, 22px); color: var(--txt); }
+.block-container h2{ position: relative; padding-bottom: 6px; margin-bottom: 12px; }
+.block-container h2::after{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:1px; border-radius:999px;
+  background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.18), rgba(255,255,255,.06));
+}
+
+/* =================== Texto seleccion / placeholder / disabled =================== */
+::selection{ background: rgba(145,246,255,.25); color: var(--txt); }
+input::placeholder, textarea::placeholder{ color: rgba(234,242,255,.55); }
+:disabled, [aria-disabled="true"]{ opacity: .6 !important; cursor: not-allowed !important; }
+
+/* =================== Scrollbars =================== */
+*::-webkit-scrollbar{ height: 10px; width: 10px; }
+*::-webkit-scrollbar-thumb{
+  background: linear-gradient(180deg, rgba(145,246,255,.35), rgba(176,155,255,.35));
+  border-radius: 10px; border: 2px solid transparent; background-clip: padding-box;
+}
+*::-webkit-scrollbar-track{ background: rgba(255,255,255,.04); }
+*{ scrollbar-width: thin; scrollbar-color: rgba(145,246,255,.35) rgba(255,255,255,.04); }
+
+/* =================== Expresividad accesible =================== */
+button:focus-visible, [role="button"]:focus-visible,
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* =================== Responsive =================== */
+@media (max-width: 768px){
+  .stDataFrame [data-testid="stTable"] th,
+  .stDataFrame [data-testid="stTable"] td{ padding: 10px 12px; font-size: .95rem; }
+}
+
+/* =================== Alerts / mensajes =================== */
+.stAlert{
+  border-radius: 14px;
+  border: 1px solid var(--stroke);
+  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+  box-shadow: inset 0 0 0 1px rgba(145,246,255,.05), 0 6px 20px rgba(0,0,0,.2);
+}
+.stAlert [data-testid="stMarkdownContainer"] p{ margin: 0; }
+.stAlert[data-baseweb="notification"][kind="info"]    { border-left: 4px solid var(--neon);  }
+.stAlert[data-baseweb="notification"][kind="success"] { border-left: 4px solid var(--accent);}
+.stAlert[data-baseweb="notification"][kind="warning"] { border-left: 4px solid #f59e0b;      }
+.stAlert[data-baseweb="notification"][kind="error"]   { border-left: 4px solid #ef4444;      }
+
+/* =================== Ajuste final =================== */
+section[data-testid="stSidebar"] * { border-radius: 10px; }
+
